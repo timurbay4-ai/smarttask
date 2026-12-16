@@ -174,6 +174,9 @@ function openEditor(task) {
   fields.title.focus();
 }
 
+fields.title.addEventListener("input", () => showFieldError("title", "name-error", ""));
+fields.due.addEventListener("input", () => showFieldError("due", "date-error", ""));
+
 function focusTask(id, control) {
   const row = [...taskList.children].find((item) => item.dataset.taskId === id);
   (row?.querySelector(control) ?? byId("tasks-title")).focus({ preventScroll: true });
@@ -318,7 +321,11 @@ window.addEventListener("storage", (event) => {
     renderTheme();
   }
 });
-window.addEventListener("focus", render);
+window.addEventListener("focus", () => {
+  const previousDate = today;
+  updateToday();
+  if (today !== previousDate) render();
+});
 preferredTheme = readTheme();
 renderTheme();
 render();
