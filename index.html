@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SmartTask yordamida kundalik vazifalaringizni rejalashtiring va bajarilishini kuzating.">
+  <meta name="theme-color" content="#143b31">
+  <title>SmartTask | Vazifalar paneli</title>
+  <link rel="icon" href="./favicon.png" type="image/png">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Asosiy qismga o‘tish</a>
+  <aside class="sidebar" aria-label="Ish maydoni">
+    <a class="brand" href="#main" aria-label="SmartTask bosh sahifa">
+      <span class="brand-icon" aria-hidden="true">✓</span><span>SmartTask</span>
+    </a>
+    <nav aria-label="Bo‘limlar">
+      <a class="nav-link active" href="#main"><span aria-hidden="true">⊞</span> Boshqaruv paneli</a>
+      <a class="nav-link" href="#tasks"><span aria-hidden="true">☷</span> Vazifalar</a>
+    </nav>
+    <p class="local-note"><span class="local-dot" aria-hidden="true"></span> Vazifalar shu brauzerda saqlanadi.</p>
+  </aside>
+
+  <main id="main" tabindex="-1">
+    <header class="topbar">
+      <span class="workspace"><span aria-hidden="true">⌂</span> Shaxsiy ish maydoni</span>
+      <time id="today"></time>
+      <button id="theme" class="theme-button" type="button" aria-label="Tungi rejim" aria-pressed="false">
+        <span id="theme-icon" aria-hidden="true">☾</span><span id="theme-text">Tungi rejim</span>
+      </button>
+    </header>
+
+    <div class="dashboard">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <h1 id="hero-title">Vazifalaringizni<br>boshqaring</h1>
+          <p>Ishlarni rejalashtiring va natijalarni kuzating.</p>
+          <button id="add-task" class="button button-hero" type="button"><span aria-hidden="true">+</span> Yangi vazifa</button>
+        </div>
+        <div class="hero-progress" aria-hidden="true">
+          <div class="progress-ring" id="progress-ring"><strong id="progress-number">0%</strong></div>
+          <span>Bajarilish darajasi</span>
+        </div>
+        <progress id="progress" class="sr-only" max="100" value="0" aria-label="Bajarilish darajasi"></progress>
+      </section>
+
+      <section class="stats" aria-label="Vazifalar statistikasi" aria-live="polite">
+        <article class="stat"><span class="stat-icon total" aria-hidden="true">☷</span><div><p>Jami vazifalar</p><strong id="total">0</strong></div></article>
+        <article class="stat"><span class="stat-icon pending" aria-hidden="true">◷</span><div><p>Jarayonda</p><strong id="pending">0</strong></div></article>
+        <article class="stat"><span class="stat-icon done" aria-hidden="true">✓</span><div><p>Bajarilgan</p><strong id="done">0</strong></div></article>
+      </section>
+
+      <section id="tasks" class="tasks-panel" aria-labelledby="tasks-title">
+        <div class="tasks-heading">
+          <h2 id="tasks-title" tabindex="-1">Vazifalar</h2>
+          <label class="search"><span aria-hidden="true" class="search-icon"></span><span class="sr-only">Vazifa qidirish</span><input id="search" type="search" placeholder="Vazifa qidirish" maxlength="120"></label>
+        </div>
+        <div class="tasks-toolbar">
+          <div class="filters" role="group" aria-label="Holat bo‘yicha filtrlash">
+            <button type="button" data-filter="all" aria-pressed="true">Barchasi</button>
+            <button type="button" data-filter="pending" aria-pressed="false">Jarayonda</button>
+            <button type="button" data-filter="done" aria-pressed="false">Bajarilgan</button>
+          </div>
+          <p id="result-count" aria-live="polite">0 ta vazifa</p>
+        </div>
+        <ul id="task-list" class="task-list" aria-label="Vazifalar ro‘yxati" hidden></ul>
+        <div id="empty" class="empty">
+          <span class="empty-icon" aria-hidden="true">☷</span>
+          <h3 id="empty-title">Hozircha vazifa yo‘q</h3>
+          <p id="empty-text">Birinchi vazifangizni qo‘shib, ishni boshlang.</p>
+          <button id="empty-action" class="button button-subtle" type="button">Vazifa qo‘shish</button>
+        </div>
+      </section>
+      <p id="storage-error" class="storage-error" role="alert" hidden></p>
+    </div>
+  </main>
+
+  <dialog id="task-dialog" aria-labelledby="dialog-title">
+    <form id="task-form" novalidate>
+      <div class="dialog-heading"><h2 id="dialog-title">Yangi vazifa</h2><button class="icon-button close" type="button" aria-label="Yopish">×</button></div>
+      <label for="task-title">Vazifa nomi <span aria-hidden="true">*</span></label>
+      <input id="task-title" name="title" type="text" maxlength="100" required aria-describedby="name-error" placeholder="Masalan, haftalik rejani tuzish">
+      <p id="name-error" class="form-error" role="alert" hidden></p>
+      <label for="task-description">Tavsif</label>
+      <textarea id="task-description" name="description" rows="3" maxlength="500" placeholder="Vazifa tafsilotlari"></textarea>
+      <div class="form-grid">
+        <div><label for="task-date">Muddat</label><input id="task-date" name="due" type="date" min="1900-01-01" max="9999-12-31" aria-describedby="date-error"><p id="date-error" class="form-error" role="alert" hidden></p></div>
+        <div><label for="task-priority">Muhimlik</label><select id="task-priority" name="priority"><option value="low">Past</option><option value="medium" selected>O‘rta</option><option value="high">Yuqori</option></select></div>
+      </div>
+      <p class="form-error save-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button class="button button-subtle cancel" type="button">Bekor qilish</button><button class="button button-primary" type="submit">Saqlash</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-text">
+    <form id="delete-form">
+      <div class="dialog-heading"><h2 id="delete-title">Vazifani o‘chirish</h2><button class="icon-button close" type="button" aria-label="Yopish">×</button></div>
+      <p id="delete-text"></p>
+      <p class="form-error save-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button class="button button-subtle cancel" type="button" autofocus>Bekor qilish</button><button class="button button-danger" type="submit">O‘chirish</button></div>
+    </form>
+  </dialog>
+
+  <template id="task-template">
+    <li class="task-row">
+      <input class="task-check" type="checkbox">
+      <div class="task-copy"><h3 class="task-name"></h3><p class="task-description"></p></div>
+      <div class="task-meta"><span class="priority"></span><time class="task-date"></time></div>
+      <div class="task-actions"><button class="icon-button edit" type="button" title="Tahrirlash">✎</button><button class="icon-button delete" type="button" title="O‘chirish">×</button></div>
+    </li>
+  </template>
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
